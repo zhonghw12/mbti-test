@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>📱 手机测MBTI | 你的隐藏人格</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --pink: #ff6b9d;
+    --purple: #c44dff;
+    --coral: #ff8c69;
+    --blue: #6ec6ff;
+    --grad1: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%);
+    --grad2: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%);
+    --grad3: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+    --card-bg: rgba(255,255,255,0.92);
+    --shadow: 0 8px 32px rgba(196,77,255,0.13);
+    --radius: 20px;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+    min-height: 100vh;
+    background: var(--grad1);
+    background-attachment: fixed;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 16px 40px;
+    color: #333;
+  }
+
+  /* ===== SCREENS ===== */
+  .screen { width: 100%; max-width: 440px; display: none; animation: fadeIn 0.4s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:none; } }
+
+  /* ===== START SCREEN ===== */
+  .hero {
+    text-align: center;
+    padding: 30px 0 10px;
+  }
+  .hero .phone-emoji { font-size: 72px; display: block; animation: float 3s ease-in-out infinite; }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+  .hero h1 {
+    font-size: 26px; font-weight: 800; color: #333; margin: 16px 0 8px;
+    background: linear-gradient(90deg, #ff6b9d, #c44dff);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    line-height: 1.3;
+  }
+  .hero p { font-size: 15px; color: #888; margin-bottom: 6px; }
+  .badge {
+    display: inline-block; background: linear-gradient(90deg,#ff6b9d,#c44dff);
+    color: #fff; border-radius: 50px; padding: 4px 14px; font-size: 13px;
+    margin: 10px 0 20px; font-weight: 600;
+  }
+
+  .start-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 24px 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+  .start-card .rule-title { font-size: 15px; font-weight: 700; color: #555; margin-bottom: 12px; }
+  .rule-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 14px; color: #666; margin-bottom: 10px; line-height: 1.5;
+  }
+  .rule-item .icon { font-size: 20px; flex-shrink: 0; }
+
+  .btn-start {
+    width: 100%;
+    background: linear-gradient(90deg, #ff6b9d, #c44dff);
+    color: #fff; border: none; border-radius: 50px;
+    padding: 16px; font-size: 17px; font-weight: 700;
+    cursor: pointer; box-shadow: 0 4px 20px rgba(196,77,255,0.4);
+    transition: transform 0.15s, box-shadow 0.15s;
+    letter-spacing: 1px;
+  }
+  .btn-start:active { transform: scale(0.97); box-shadow: 0 2px 10px rgba(196,77,255,0.3); }
+
+  /* ===== QUIZ SCREEN ===== */
+  .progress-wrap {
+    margin-bottom: 18px;
+  }
+  .progress-top {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 8px;
+  }
+  .progress-label { font-size: 13px; color: #999; }
+  .progress-num { font-size: 13px; font-weight: 700; color: var(--purple); }
+  .progress-bar {
+    height: 7px; background: rgba(196,77,255,0.15);
+    border-radius: 50px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; background: linear-gradient(90deg, #ff6b9d, #c44dff);
+    border-radius: 50px; transition: width 0.4s cubic-bezier(.4,0,.2,1);
+  }
+
+  .question-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 24px 20px 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .q-number {
+    font-size: 12px; font-weight: 700; color: var(--pink);
+    text-transform: uppercase; letter-spacing: 2px; margin-bottom: 10px;
+  }
+  .q-emoji { font-size: 36px; display: block; margin-bottom: 10px; }
+  .q-text { font-size: 17px; font-weight: 700; color: #222; line-height: 1.5; }
+
+  .options-wrap { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn {
+    background: var(--card-bg);
+    border: 2px solid rgba(196,77,255,0.15);
+    border-radius: 14px;
+    padding: 14px 16px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .option-btn:active { transform: scale(0.98); }
+  .option-btn.selected {
+    border-color: var(--purple);
+    background: linear-gradient(135deg,rgba(255,107,157,0.08),rgba(196,77,255,0.12));
+    box-shadow: 0 4px 16px rgba(196,77,255,0.2);
+  }
+  .opt-label {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: linear-gradient(135deg,#ff6b9d,#c44dff);
+    color: #fff; font-size: 13px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .option-btn.selected .opt-label {
+    background: linear-gradient(135deg,#c44dff,#ff6b9d);
+    box-shadow: 0 0 0 3px rgba(196,77,255,0.3);
+  }
+  .opt-text { font-size: 14px; color: #444; line-height: 1.4; flex: 1; }
+
+  .btn-next {
+    width: 100%;
+    background: linear-gradient(90deg, #ff6b9d, #c44dff);
+    color: #fff; border: none; border-radius: 50px;
+    padding: 15px; font-size: 16px; font-weight: 700;
+    cursor: pointer; box-shadow: 0 4px 20px rgba(196,77,255,0.35);
+    transition: all 0.2s; letter-spacing: 1px;
+    opacity: 0.5; pointer-events: none;
+  }
+  .btn-next.enabled { opacity: 1; pointer-events: all; }
+  .btn-next.enabled:active { transform: scale(0.97); }
+
+  /* ===== LOADING ===== */
+  #screen-loading {
+    text-align: center; padding: 60px 0;
+  }
+  .loading-emoji { font-size: 60px; animation: spin 1.5s linear infinite; display: block; }
+  @keyframes spin { from{transform:rotate(0)} to{transform:rotate(360deg)} }
+  .loading-text { font-size: 16px; color: #888; margin-top: 20px; }
+  .loading-sub { font-size: 13px; color: #bbb; margin-top: 8px; }
+
+  /* ===== RESULT SCREEN ===== */
+  .result-header {
+    text-align: center; padding: 20px 0 0;
+  }
+  .result-emoji-big { font-size: 80px; display: block; animation: bounceIn 0.6s ease; }
+  @keyframes bounceIn {
+    0%{transform:scale(0)} 60%{transform:scale(1.15)} 80%{transform:scale(0.95)} 100%{transform:scale(1)}
+  }
+  .result-mbti {
+    font-size: 48px; font-weight: 900; letter-spacing: 6px;
+    background: linear-gradient(90deg, #ff6b9d, #c44dff);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin: 10px 0 4px; display: block;
+  }
+  .result-nickname {
+    font-size: 20px; font-weight: 800; color: #333; margin-bottom: 6px;
+  }
+  .result-nickname-label {
+    font-size: 13px; color: #aaa; margin-bottom: 16px;
+  }
+
+  .result-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 22px 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+  .result-card h3 {
+    font-size: 14px; font-weight: 700; color: var(--purple);
+    margin-bottom: 12px; display: flex; align-items: center; gap: 6px;
+  }
+  .result-desc { font-size: 15px; color: #444; line-height: 1.8; }
+
+  .traits-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px;
+  }
+  .trait-item {
+    background: linear-gradient(135deg,rgba(255,107,157,0.07),rgba(196,77,255,0.10));
+    border-radius: 12px; padding: 12px 10px; text-align: center;
+    border: 1px solid rgba(196,77,255,0.12);
+  }
+  .trait-emoji { font-size: 24px; display: block; margin-bottom: 4px; }
+  .trait-label { font-size: 12px; color: #888; }
+  .trait-val { font-size: 13px; font-weight: 700; color: #444; margin-top: 2px; }
+
+  .dimension-bars { display: flex; flex-direction: column; gap: 10px; }
+  .dim-row { display: flex; align-items: center; gap: 8px; }
+  .dim-label { font-size: 12px; color: #888; width: 18px; text-align: center; }
+  .dim-bar-wrap { flex: 1; height: 8px; background: rgba(196,77,255,0.1); border-radius: 50px; overflow: hidden; }
+  .dim-bar-fill { height: 100%; border-radius: 50px; background: linear-gradient(90deg, #ff6b9d, #c44dff); transition: width 1s ease; }
+  .dim-vs { font-size: 11px; color: #ccc; width: 8px; text-align: center; }
+  .dim-label-right { font-size: 12px; color: #888; width: 18px; text-align: center; }
+
+  .share-text-box {
+    background: linear-gradient(135deg,rgba(255,107,157,0.06),rgba(196,77,255,0.08));
+    border: 1.5px dashed rgba(196,77,255,0.3);
+    border-radius: 14px; padding: 14px 16px;
+    font-size: 14px; color: #555; line-height: 1.8;
+    white-space: pre-line; margin-bottom: 14px;
+  }
+
+  .btn-copy {
+    width: 100%;
+    background: linear-gradient(90deg, #ff6b9d, #c44dff);
+    color: #fff; border: none; border-radius: 50px;
+    padding: 14px; font-size: 15px; font-weight: 700;
+    cursor: pointer; box-shadow: 0 4px 20px rgba(196,77,255,0.35);
+    transition: all 0.2s; letter-spacing: 1px; margin-bottom: 10px;
+  }
+  .btn-copy:active { transform: scale(0.97); }
+  .btn-copy.copied { background: linear-gradient(90deg,#52c41a,#13c2c2); box-shadow:none; }
+
+  .btn-retry {
+    width: 100%;
+    background: #fff;
+    color: var(--purple); border: 2px solid var(--purple);
+    border-radius: 50px; padding: 13px;
+    font-size: 15px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s; letter-spacing: 1px;
+  }
+  .btn-retry:active { background: rgba(196,77,255,0.08); }
+
+  .toast {
+    position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+    background: rgba(0,0,0,0.75); color: #fff;
+    padding: 10px 22px; border-radius: 50px; font-size: 14px;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s;
+    z-index: 999; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+
+  .footer-note {
+    text-align: center; font-size: 12px; color: #ccc;
+    margin-top: 20px; padding-bottom: 10px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== START SCREEN ===== -->
+<div id="screen-start" class="screen active">
+  <div class="hero">
+    <span class="phone-emoji">📱</span>
+    <h1>手机测出你的<br>隐藏 MBTI</h1>
+    <p>10道题 · 解锁你的手机人格</p>
+    <span class="badge">✨ 小红书爆款测试 ✨</span>
+  </div>
+  <div class="start-card">
+    <div class="rule-title">测试说明 📋</div>
+    <div class="rule-item"><span class="icon">🎯</span><span>共10道题，每题选1个最符合你的选项</span></div>
+    <div class="rule-item"><span class="icon">💡</span><span>凭第一感觉作答，不要想太多</span></div>
+    <div class="rule-item"><span class="icon">🔮</span><span>测完获得专属「手机人格」+分享文案</span></div>
+    <div class="rule-item"><span class="icon">🔒</span><span>纯前端测算，数据不上传，放心作答</span></div>
+  </div>
+  <button class="btn-start" onclick="startQuiz()">🚀 开始测试</button>
+  <div class="footer-note">📊 基于 MBTI 理论设计 · 仅供娱乐参考</div>
+</div>
+
+<!-- ===== QUIZ SCREEN ===== -->
+<div id="screen-quiz" class="screen">
+  <div class="progress-wrap">
+    <div class="progress-top">
+      <span class="progress-label">测试进度</span>
+      <span class="progress-num" id="progress-num">1 / 10</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill" style="width:10%"></div>
+    </div>
+  </div>
+
+  <div class="question-card">
+    <div class="q-number" id="q-number">Q 01</div>
+    <span class="q-emoji" id="q-emoji">📱</span>
+    <div class="q-text" id="q-text">题目加载中...</div>
+  </div>
+
+  <div class="options-wrap" id="options-wrap"></div>
+
+  <div style="margin-top:14px">
+    <button class="btn-next" id="btn-next" onclick="nextQuestion()">下一题 →</button>
+  </div>
+</div>
+
+<!-- ===== LOADING ===== -->
+<div id="screen-loading" class="screen">
+  <span class="loading-emoji">🔮</span>
+  <div class="loading-text">正在解析你的手机人格...</div>
+  <div class="loading-sub">AI算命中，请稍候 ✨</div>
+</div>
+
+<!-- ===== RESULT SCREEN ===== -->
+<div id="screen-result" class="screen">
+  <div class="result-header">
+    <span class="result-emoji-big" id="result-emoji">🤖</span>
+    <span class="result-mbti" id="result-mbti">INTJ</span>
+    <div class="result-nickname" id="result-nickname">数字极简主义者</div>
+    <div class="result-nickname-label">你的专属手机人格标签</div>
+  </div>
+
+  <div class="result-card">
+    <h3>🔍 人格解读</h3>
+    <div class="result-desc" id="result-desc">解读内容...</div>
+  </div>
+
+  <div class="result-card">
+    <h3>📊 维度分布</h3>
+    <div class="dimension-bars" id="dimension-bars"></div>
+  </div>
+
+  <div class="result-card">
+    <h3>✨ 手机特征</h3>
+    <div class="traits-grid" id="traits-grid"></div>
+  </div>
+
+  <div class="result-card">
+    <h3>💬 分享文案</h3>
+    <div class="share-text-box" id="share-text">分享文案...</div>
+    <button class="btn-copy" id="btn-copy" onclick="copyShare()">📋 复制分享文案</button>
+    <button class="btn-retry" onclick="restartQuiz()">🔄 再测一次</button>
+  </div>
+
+  <div class="footer-note">📱 手机测MBTI · 仅供娱乐 · 欢迎分享给朋友一起测～</div>
+</div>
+
+<div class="toast" id="toast">✅ 已复制到剪贴板</div>
+
+<script>
+// ==================== DATA ====================
+
+const questions = [
+  {
+    emoji: "🔔",
+    text: "你手机的通知设置是？",
+    dimension: "I_E", // I side = 0, E side = 1
+    options: [
+      { label: "A", text: "基本全关，清净！", score: { I: 2 } },
+      { label: "B", text: "只开微信/重要App", score: { I: 1 } },
+      { label: "C", text: "全部开着，信息随时到", score: { E: 1 } },
+      { label: "D", text: "按心情开，不定期清一下", score: { E: 0.5, I: 0.5 } }
+    ]
+  },
+  {
+    emoji: "💬",
+    text: "微信消息来了，你一般多久回？",
+    dimension: "J_P",
+    options: [
+      { label: "A", text: "秒回！不回不舒服", score: { J: 2 } },
+      { label: "B", text: "看到了就回，一般挺快", score: { J: 1 } },
+      { label: "C", text: "想起来才回，可能几小时后", score: { P: 1 } },
+      { label: "D", text: "等我心情好了再说", score: { P: 2 } }
+    ]
+  },
+  {
+    emoji: "🖼️",
+    text: "你的相册/手机图库状态是？",
+    dimension: "J_P",
+    options: [
+      { label: "A", text: "按时间/主题分好文件夹，井然有序", score: { J: 2 } },
+      { label: "B", text: "偶尔整理，基本能找到", score: { J: 1 } },
+      { label: "C", text: "从来不整理，滚动到手酸", score: { P: 1 } },
+      { label: "D", text: "截图成堆，但我知道在哪", score: { P: 2 } }
+    ]
+  },
+  {
+    emoji: "🔋",
+    text: "你的充电习惯是？",
+    dimension: "S_N",
+    options: [
+      { label: "A", text: "低于20%才急着找充电器", score: { P: 1, N: 1 } },
+      { label: "B", text: "睡前必插上，第二天满电出门", score: { J: 1, S: 1 } },
+      { label: "C", text: "50%就开始充，不给自己焦虑机会", score: { S: 2 } },
+      { label: "D", text: "随身带充电宝，边用边充", score: { N: 1, E: 1 } }
+    ]
+  },
+  {
+    emoji: "📲",
+    text: "你手机桌面的App排列方式？",
+    dimension: "J_P",
+    options: [
+      { label: "A", text: "按类型整齐归类进文件夹", score: { J: 2, S: 1 } },
+      { label: "B", text: "按使用频率，常用的放第一屏", score: { J: 1, N: 1 } },
+      { label: "C", text: "想到哪放哪，自己能找到就行", score: { P: 2 } },
+      { label: "D", text: "全堆第一屏，用搜索找App", score: { P: 1, N: 1 } }
+    ]
+  },
+  {
+    emoji: "🎧",
+    text: "你用手机听音乐/播客的习惯？",
+    dimension: "S_N",
+    options: [
+      { label: "A", text: "固定听几个喜欢的，不换", score: { S: 2, I: 1 } },
+      { label: "B", text: "跟着算法推荐走，发现新歌", score: { N: 1, E: 1 } },
+      { label: "C", text: "喜欢深挖某个主题/系列播客", score: { N: 2, I: 1 } },
+      { label: "D", text: "随机播放，什么都行", score: { P: 1, E: 1 } }
+    ]
+  },
+  {
+    emoji: "📸",
+    text: "你一般拍完照片/截图之后？",
+    dimension: "J_P",
+    options: [
+      { label: "A", text: "马上删掉不要的，保持清爽", score: { J: 2, I: 1 } },
+      { label: "B", text: "偶尔清理，不太在意", score: { P: 1 } },
+      { label: "C", text: "全都留着，万一以后用得上", score: { P: 2, S: 1 } },
+      { label: "D", text: "整理进相册分类，做成回忆", score: { J: 1, F: 1 } }
+    ]
+  },
+  {
+    emoji: "🛒",
+    text: "你在手机上购物的决策方式？",
+    dimension: "T_F",
+    options: [
+      { label: "A", text: "看评测/参数对比，理性分析再买", score: { T: 2, J: 1 } },
+      { label: "B", text: "看颜值/感觉对就直接下单", score: { F: 2, P: 1 } },
+      { label: "C", text: "加购物车放着，想很久才决定", score: { I: 1, N: 1 } },
+      { label: "D", text: "看别人种草了就去买", score: { E: 1, F: 1 } }
+    ]
+  },
+  {
+    emoji: "🌙",
+    text: "睡前刷手机，你一般刷什么？",
+    dimension: "I_E",
+    options: [
+      { label: "A", text: "独自看书/长文/深度内容", score: { I: 2, N: 1 } },
+      { label: "B", text: "刷视频/短视频停不下来", score: { E: 1, S: 1 } },
+      { label: "C", text: "和朋友聊天，活跃在各个群里", score: { E: 2, F: 1 } },
+      { label: "D", text: "刷热搜/新闻/看看今天发生了什么", score: { S: 1, N: 1 } }
+    ]
+  },
+  {
+    emoji: "📩",
+    text: "看到未读消息99+，你的反应是？",
+    dimension: "T_F",
+    options: [
+      { label: "A", text: "必须立刻清掉！红点让我不安", score: { J: 2, T: 1 } },
+      { label: "B", text: "无所谓，看心情清理", score: { P: 1, I: 1 } },
+      { label: "C", text: "选择性看重要的，其余忽略", score: { T: 1, N: 1 } },
+      { label: "D", text: "有时焦虑想清，但总是拖着", score: { F: 1, P: 1 } }
+    ]
+  }
+];
+
+// MBTI 16种结果
+const mbtiResults = {
+  INTJ: {
+    emoji: "🖤",
+    nickname: "数字极简主义者",
+    desc: "你的手机是精密的工具，不是玩具。App不超过30个，通知基本全关，桌面整洁得像PPT模板。你不会为了「好看」安装无用App，也不会因为「万一有用」留着垃圾文件。每个App都有它存在的理由，每个通知都值得被认真对待——但大多数通知根本不值得打扰你。别人看你手机会说：「这人好极简哦」但其实你只是不喜欢被打扰而已。",
+    traits: [
+      { emoji: "🔕", label: "通知状态", val: "基本全关" },
+      { emoji: "📱", label: "App数量", val: "< 30个" },
+      { emoji: "🗂️", label: "相册风格", val: "分类归档" },
+      { emoji: "🔋", label: "充电习惯", val: "睡前满电" }
+    ]
+  },
+  INTP: {
+    emoji: "🔭",
+    nickname: "深夜算法迷",
+    desc: "你的手机是你探索世界的望远镜。收藏夹里存着500+篇「以后要看」的文章（大概率永远不看），播客订阅了20个专栏，但只认真听其中3个。你喜欢在睡前钻研某个无关紧要的冷知识直到凌晨2点，然后发现自己搜着搜着离题了八百里。相册乱成一锅粥，但你能精准记住某张截图在哪。充电？低于10%才想起来。",
+    traits: [
+      { emoji: "📚", label: "收藏夹", val: "囤货模式" },
+      { emoji: "🌙", label: "用机高峰", val: "凌晨时段" },
+      { emoji: "🔋", label: "充电习惯", val: "极限充电" },
+      { emoji: "💬", label: "回消息", val: "不定时" }
+    ]
+  },
+  ENTJ: {
+    emoji: "⚡",
+    nickname: "CEO手机配置",
+    desc: "你的手机是移动办公室。消息秒回（尤其是工作相关的），日历事件排到三个月后，备忘录里全是Todo清单。你会为不同App制定使用规则，比如「微信只在整点看」「朋友圈每天只发一次」。手机壁纸一定是高级感的深色系，铃声是默认的那种商务feel。充电器随身带着，绝不让电量影响工作效率。",
+    traits: [
+      { emoji: "📅", label: "日历使用", val: "精确规划" },
+      { emoji: "⚡", label: "回消息速度", val: "闪电秒回" },
+      { emoji: "🗂️", label: "App整理", val: "精准归类" },
+      { emoji: "🔌", label: "充电器", val: "随身携带" }
+    ]
+  },
+  ENTP: {
+    emoji: "🎲",
+    nickname: "App试用狂魔",
+    desc: "你的手机是个实验室。每周至少下载3个新App「试试看」，用了两天就忘了。你喜欢尝试各种效率工具，但很少坚持用超过一个月。收藏了很多教程，开过不少会员，群聊里你永远是第一个分享新东西的人。你的桌面是混乱的但你觉得「我知道在哪」。最大的遗憾是不知道哪个App占了那么多内存。",
+    traits: [
+      { emoji: "📲", label: "App更新率", val: "每周新增" },
+      { emoji: "🧪", label: "玩法", val: "实验精神" },
+      { emoji: "📣", label: "群聊状态", val: "活跃分享" },
+      { emoji: "💾", label: "存储状态", val: "经常不足" }
+    ]
+  },
+  INFJ: {
+    emoji: "🌙",
+    nickname: "深夜沉思者",
+    desc: "你的手机是你内心世界的延伸。深夜刷到一篇触动你的文章，会默默收藏然后反复看。相册里有很多「意境照」，截图都是有深度的内容。不会随便拉人进群，也不随意发朋友圈，但发的每条都是认真组织过语言的。通知大多关着，但某几个人的消息你会秒看。你有一个私密账号，发的内容和公开账号完全不同。",
+    traits: [
+      { emoji: "📝", label: "朋友圈", val: "精选发布" },
+      { emoji: "🌙", label: "活跃时段", val: "深夜思考" },
+      { emoji: "🔕", label: "通知设置", val: "精选开启" },
+      { emoji: "🖼️", label: "相册风格", val: "意境系" }
+    ]
+  },
+  INFP: {
+    emoji: "🌈",
+    nickname: "手机日记本",
+    desc: "你的手机是你情感的储物间。相册里有很多随手拍的「感觉不错」的照片，备忘录里有写了一半的文字，收藏夹里有很多戳中你的段子和文章。你会给不同心情的歌单起诗意的名字，会截图保存打动你的对话，会在群消息里保持沉默但私聊时话很多。换壁纸频率取决于你现在的心情。",
+    traits: [
+      { emoji: "📓", label: "备忘录", val: "半成品文字" },
+      { emoji: "🎵", label: "歌单", val: "按心情命名" },
+      { emoji: "🖼️", label: "壁纸", val: "随心情换" },
+      { emoji: "💬", label: "聊天风格", val: "私聊话多" }
+    ]
+  },
+  ENFJ: {
+    emoji: "🌟",
+    nickname: "群主本主",
+    desc: "你手机里有超过30个群，但你是其中至少5个的灵魂人物。你擅长在群里活跃气氛，总是第一个回应别人消息，生日提醒一个不漏。朋友圈维护得很好，每条都会认真回复每个评论。你的相册里有大量「和朋友的合影」，会主动给照片里的每个人都发一份。通讯录里备注清晰，谁是谁的朋友你都记得。",
+    traits: [
+      { emoji: "👥", label: "群聊数量", val: "30+个群" },
+      { emoji: "🎉", label: "朋友圈", val: "互动频繁" },
+      { emoji: "📷", label: "相册主角", val: "朋友合影" },
+      { emoji: "📋", label: "通讯录", val: "备注详细" }
+    ]
+  },
+  ENFP: {
+    emoji: "🐹",
+    nickname: "手机仓鼠",
+    desc: "你的手机是个快乐的仓鼠洞——什么都往里塞！截图成堆，App下了又删，收藏了一万条「以后要看」的内容，结果全部吃灰。你的相册里有九宫格的食物、深夜发疯的截图、连自己都不记得什么时候存的壁纸。通知全开，消息能回就回，不能回就等下次看到。内存永远不够，删了又下，是手机厂商最爱的客户。",
+    traits: [
+      { emoji: "📱", label: "App状态", val: "下了又删" },
+      { emoji: "🖼️", label: "相册数量", val: "壮观级" },
+      { emoji: "💾", label: "存储状态", val: "告急警报" },
+      { emoji: "🔔", label: "通知", val: "全部开着" }
+    ]
+  },
+  ISTJ: {
+    emoji: "📋",
+    nickname: "手机纪律委员",
+    desc: "你的手机有一套严格的使用规范，由你自己制定并严格执行。App整齐归类，壁纸是默认或者稳重的纯色，铃声多年不换。你会定期清理相册、整理下载内容、更新App。回消息有固定规律，工作群和私人群泾渭分明。充电必须睡前满电，看到低电量会立刻焦虑。手机备份从来不欠，系统更新从不拖延。",
+    traits: [
+      { emoji: "🗂️", label: "文件管理", val: "分类精确" },
+      { emoji: "🔔", label: "通知管理", val: "规律清理" },
+      { emoji: "🔋", label: "充电", val: "睡前满电" },
+      { emoji: "💬", label: "回消息", val: "按时按点" }
+    ]
+  },
+  ISFJ: {
+    emoji: "🌸",
+    nickname: "手机时光机",
+    desc: "你的手机是一本温暖的相册。你会保存每一张有意义的聊天记录，每一个重要纪念日你都会回看当时的照片。相册按时间线整理得很整齐，还专门建了「和家人」「和朋友」「旅行」等文件夹。你不经常发朋友圈，但会认真给别人点赞和评论。手机里存着每个重要联系人的生日，会在第一时间送上祝福。",
+    traits: [
+      { emoji: "📅", label: "纪念日", val: "全部记得" },
+      { emoji: "🖼️", label: "相册", val: "按时间分类" },
+      { emoji: "💌", label: "聊天记录", val: "舍不得删" },
+      { emoji: "❤️", label: "互动方式", val: "认真点赞" }
+    ]
+  },
+  ESTJ: {
+    emoji: "📊",
+    nickname: "手机效率狂",
+    desc: "你的手机就是你的战场，每一分钟都要有产出。日程表规划到精确到小时，工作消息秒回，私人消息按优先级处理。你有专门的工作App和生活App，绝不混用。桌面干净整洁，每个App都有它的位置。你会研究哪款App最高效，但一旦确定就不会轻易换。手机电量管理严格，充电宝是必备品。会定期做「数字清洁日」清理没用的东西。",
+    traits: [
+      { emoji: "⏰", label: "日程管理", val: "精确规划" },
+      { emoji: "📱", label: "分区管理", val: "工作/生活分离" },
+      { emoji: "⚡", label: "回复速度", val: "工作秒回" },
+      { emoji: "🧹", label: "定期清理", val: "固定清洁日" }
+    ]
+  },
+  ESFJ: {
+    emoji: "🎊",
+    nickname: "朋友圈维护大师",
+    desc: "你的手机就是你的社交宇宙。微信里的联系人超过500，每个都有备注；朋友圈每条都会认真互动。你会给每个好友发生日祝福，记得别人的重要节点。相册里满满当当都是和朋友、家人的合照，你最享受把美好时光记录下来分享给大家。通知全开，因为你不想错过任何人找你的消息。手机里永远有未接来电回拨提醒。",
+    traits: [
+      { emoji: "👥", label: "联系人", val: "500+精心备注" },
+      { emoji: "🎂", label: "生日记录", val: "一个不漏" },
+      { emoji: "🔔", label: "通知", val: "全开不错过" },
+      { emoji: "📸", label: "相册主题", val: "社交合照" }
+    ]
+  },
+  ISTP: {
+    emoji: "🔧",
+    nickname: "手机解刨师",
+    desc: "你是手机里那些隐藏设置的探索者。别人不知道的快捷功能你都会，系统权限设置你研究得明明白白。你装App是为了解决具体问题，不是为了好看。手机外壳可能是磨损的，但里面的系统干净得很。你不爱发朋友圈，但技术问题你永远能给出最直接的解答。备忘录里全是操作步骤和备用密码（加密存着的）。",
+    traits: [
+      { emoji: "⚙️", label: "系统研究", val: "深度设置" },
+      { emoji: "🛠️", label: "App用途", val: "解决问题型" },
+      { emoji: "🤐", label: "朋友圈", val: "基本不发" },
+      { emoji: "🔐", label: "隐私保护", val: "认真对待" }
+    ]
+  },
+  ISFP: {
+    emoji: "🎨",
+    nickname: "手机美学家",
+    desc: "你的手机是一件艺术品。壁纸和主题精心搭配，App图标可能都统一色系了。你会花很长时间找一个好看的壁纸，会为了桌面好看而重新排列App。相册里有大量「美感」照片，修图App是必备。你不发很多朋友圈，但每条都精心构图，配文字。充电器颜值也要在线，数据线要好看。手机壳换得比衣服还勤快。",
+    traits: [
+      { emoji: "🎨", label: "审美追求", val: "颜值至上" },
+      { emoji: "🖼️", label: "壁纸", val: "精心挑选" },
+      { emoji: "📸", label: "修图App", val: "多个备用" },
+      { emoji: "📱", label: "手机壳", val: "频繁更换" }
+    ]
+  },
+  ESTP: {
+    emoji: "🔥",
+    nickname: "手机社牛王",
+    desc: "你的手机永远在高速运转。视频刷着，消息回着，还能同时外放音乐——多线程是你的基本操作。你不太整理手机，但你知道什么在哪。拍照很多但很少精修，直接分享。你喜欢第一时间转发热点，群里有你就不会冷场。手机经常快没电，但你从不担心，因为随时能借到充电宝。每次手机被你玩到发烫，那是荣誉勋章。",
+    traits: [
+      { emoji: "🔥", label: "使用强度", val: "高频满载" },
+      { emoji: "📤", label: "分享习惯", val: "即拍即发" },
+      { emoji: "🔋", label: "电量预警", val: "经常告急" },
+      { emoji: "📢", label: "群聊地位", val: "永远活跃" }
+    ]
+  },
+  ESFP: {
+    emoji: "🌟",
+    nickname: "手机综艺主持人",
+    desc: "你的手机是你的舞台！视频、直播、短视频——你是内容的创造者和传播者。朋友圈更新频繁，自拍滤镜用得溜，每次出门都能整出几张好照片。你有很多群，每个群都很活跃，表情包库丰富得令人咂舌。手机里的App大多和娱乐、社交相关，效率工具用了没几天就放弃。内存永远告急，但快乐永远满格。",
+    traits: [
+      { emoji: "🤳", label: "自拍频率", val: "高产达人" },
+      { emoji: "😂", label: "表情包库", val: "丰富到炸" },
+      { emoji: "🎵", label: "背景音乐", val: "随时外放" },
+      { emoji: "💫", label: "朋友圈", val: "频繁更新" }
+    ]
+  }
+};
+
+// ==================== STATE ====================
+let currentQuestion = 0;
+let selectedOption = null;
+let scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+let answers = [];
+
+// ==================== LOGIC ====================
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function startQuiz() {
+  currentQuestion = 0;
+  selectedOption = null;
+  scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+  answers = [];
+  showScreen('screen-quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[currentQuestion];
+  const total = questions.length;
+  const qNum = currentQuestion + 1;
+
+  document.getElementById('progress-num').textContent = `${qNum} / ${total}`;
+  document.getElementById('progress-fill').style.width = `${(qNum / total) * 100}%`;
+  document.getElementById('q-number').textContent = `Q ${String(qNum).padStart(2,'0')}`;
+  document.getElementById('q-emoji').textContent = q.emoji;
+  document.getElementById('q-text').textContent = q.text;
+
+  const wrap = document.getElementById('options-wrap');
+  wrap.innerHTML = '';
+  selectedOption = null;
+  document.getElementById('btn-next').classList.remove('enabled');
+
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="opt-label">${opt.label}</span><span class="opt-text">${opt.text}</span>`;
+    btn.onclick = () => selectOption(i, btn);
+    wrap.appendChild(btn);
+  });
+}
+
+function selectOption(index, btn) {
+  document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedOption = index;
+  document.getElementById('btn-next').classList.add('enabled');
+}
+
+function nextQuestion() {
+  if (selectedOption === null) return;
+
+  const q = questions[currentQuestion];
+  const opt = q.options[selectedOption];
+
+  // Add scores
+  if (opt.score) {
+    for (const [dim, val] of Object.entries(opt.score)) {
+      scores[dim] = (scores[dim] || 0) + val;
+    }
+  }
+  answers.push(selectedOption);
+  currentQuestion++;
+
+  if (currentQuestion >= questions.length) {
+    showScreen('screen-loading');
+    setTimeout(showResult, 1800);
+  } else {
+    renderQuestion();
+  }
+}
+
+function calcMBTI() {
+  const ei = scores.E >= scores.I ? 'E' : 'I';
+  const sn = scores.S >= scores.N ? 'S' : 'N';
+  const tf = scores.T >= scores.F ? 'T' : 'F';
+  const jp = scores.J >= scores.P ? 'J' : 'P';
+  return ei + sn + tf + jp;
+}
+
+function showResult() {
+  const mbti = calcMBTI();
+  const result = mbtiResults[mbti];
+
+  document.getElementById('result-emoji').textContent = result.emoji;
+  document.getElementById('result-mbti').textContent = mbti;
+  document.getElementById('result-nickname').textContent = `「${result.nickname}」`;
+  document.getElementById('result-desc').textContent = result.desc;
+
+  // Dimension bars
+  const total_ei = scores.E + scores.I || 1;
+  const total_sn = scores.S + scores.N || 1;
+  const total_tf = scores.T + scores.F || 1;
+  const total_jp = scores.J + scores.P || 1;
+
+  const ePct = Math.round((scores.E / total_ei) * 100);
+  const sPct = Math.round((scores.S / total_sn) * 100);
+  const tPct = Math.round((scores.T / total_tf) * 100);
+  const jPct = Math.round((scores.J / total_jp) * 100);
+
+  document.getElementById('dimension-bars').innerHTML = `
+    <div class="dim-row">
+      <span class="dim-label" style="color:#ff6b9d">E</span>
+      <div class="dim-bar-wrap"><div class="dim-bar-fill" style="width:${ePct}%"></div></div>
+      <span class="dim-vs">/</span>
+      <div class="dim-bar-wrap"><div class="dim-bar-fill" style="width:${100-ePct}%;background:linear-gradient(90deg,#6ec6ff,#a18cd1)"></div></div>
+      <span class="dim-label-right" style="color:#a18cd1">I</span>
+    </div>
+    <div class="dim-row">
+      <span class="dim-label" style="color:#ff8c69">S</span>
+      <div class="dim-bar-wrap"><div class="dim-bar-fill" style="width:${sPct}%;background:linear-gradient(90deg,#ff8c69,#fecfef)"></div></div>
+      <span class="dim-vs">/</span>
+      <div class="dim-bar-wrap"><div class="dim-bar-fill" style="width:${100-sPct}%;background:linear-gradient(90deg,#c44dff,#6ec6ff)"></div></div>
+      <span class="dim-label-right" style="color:#c44dff">N</span>
+    </div>
+    <div class="dim-row">
+      <span class="dim-label" style="color:#52c41a">T</span>
+      <div class="dim-bar-wrap"><div class="dim-bar-fill" style="width:${tPct}%;background:linear-gradient(90deg,#52c41a,#b7eb8f)"></div></div>
+      <span class="dim-vs">/</span>
+      <div class="dim-bar-wrap"><div class="dim-bar-fill" style="width:${100-tPct}%;background:linear-gradient(90deg,#ff6b9d,#fecfef)"></div></div>
+      <span class="dim-label-right" style="color:#ff6b9d">F</span>
+    </div>
+    <div class="dim-row">
+      <span class="dim-label" style="color:#faad14">J</span>
+      <div class="dim-bar-wrap"><div class="dim-bar-fill" style="width:${jPct}%;background:linear-gradient(90deg,#faad14,#fffbe6)"></div></div>
+      <span class="dim-vs">/</span>
+      <div class="dim-bar-wrap"><div class="dim-bar-fill" style="width:${100-jPct}%;background:linear-gradient(90deg,#13c2c2,#e6fffb)"></div></div>
+      <span class="dim-label-right" style="color:#13c2c2">P</span>
+    </div>
+  `;
+
+  // Traits grid
+  const traitsHtml = result.traits.map(t => `
+    <div class="trait-item">
+      <span class="trait-emoji">${t.emoji}</span>
+      <div class="trait-label">${t.label}</div>
+      <div class="trait-val">${t.val}</div>
+    </div>
+  `).join('');
+  document.getElementById('traits-grid').innerHTML = traitsHtml;
+
+  // Share text
+  const shareText = `📱 我用手机测出了我的隐藏 MBTI！
+
+结果是：${mbti} —— ${result.emoji}「${result.nickname}」
+
+${result.desc.substring(0, 60)}...
+
+你也来测测？感觉超准的！
+#MBTI测试 #手机人格 #${mbti} #${result.nickname}`;
+  document.getElementById('share-text').textContent = shareText;
+
+  showScreen('screen-result');
+}
+
+function copyShare() {
+  const text = document.getElementById('share-text').textContent;
+  const btn = document.getElementById('btn-copy');
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      showCopied(btn);
+    }).catch(() => fallbackCopy(text, btn));
+  } else {
+    fallbackCopy(text, btn);
+  }
+}
+
+function fallbackCopy(text, btn) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); showCopied(btn); } catch(e) {}
+  document.body.removeChild(ta);
+}
+
+function showCopied(btn) {
+  btn.textContent = '✅ 已复制！去分享吧～';
+  btn.classList.add('copied');
+  showToast('✅ 分享文案已复制到剪贴板');
+  setTimeout(() => {
+    btn.textContent = '📋 复制分享文案';
+    btn.classList.remove('copied');
+  }, 2500);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function restartQuiz() {
+  startQuiz();
+}
+</script>
+</body>
+</html>
